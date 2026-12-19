@@ -1,0 +1,71 @@
+name: Tayfun Android APK + Widget Derle
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK ortamini kontrol et
+        uses: android-actions/setup-android@v3
+
+      - name: Bagimliliklari yukle
+        run: npm install
+
+      - name: Android projesini olustur ve senkronize et
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Android Ana Ekran Widget dosyalarini ekle
+        run: |
+          mkdir -p android/app/src/main/java/com/tayfun/haber
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/drawable
+          mkdir -p android/app/src/main/res/xml
+          cp android-widget/TayfunWidget.java android/app/src/main/java/com/tayfun/haber/TayfunWidget.java
+          cp android-widget/tayfun_widget.xml android/app/src/main/res/layout/tayfun_widget.xml
+          cp android-widget/widget_bg.xml android/app/src/main/res/drawable/widget_bg.xml
+          cp android-widget/widget_badge.xml android/app/src/main/res/drawable/widget_badge.xml
+          cp android-widget/widget_pill.xml android/app/src/main/res/drawable/widget_pill.xml
+          cp android-widget/tayfun_widget_info.xml android/app/src/main/res/xml/tayfun_widget_info.xml
+          python3 android-widget/register_widget.py
+
+      - name: APK dosyasini derle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Tayfun APK ciktisini hazirla
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk ./Tayfun.apk
+
+      - name: Tayfun.apk dosyasini yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tayfun-Android-APK-Widget
+          path: Tayfun.apk
+          retention-days: 30
