@@ -1,0 +1,9 @@
+{
+  "name": "Tayfun — Son Dakika & Piyasalar",
+  "short_name": "Tayfun",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#e11d48",
+  "lang": "tr"
+}
